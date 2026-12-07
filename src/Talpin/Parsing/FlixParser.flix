@@ -18,7 +18,7 @@ pub mod Talpin.Parsing.FlixParser {
         e
     }
 
-    def parseExp(sc: StringCursor[r], canSemi: {canSemi = Bool}): Exp \ r + Abort = {
+    def parseExp(sc: StringCursor[r], canSemi: {canSemi = Bool}): Exp \ Read[r] + Write[r] + Abort = {
         let e0 = parseExpSimp(sc);
         def loop(e) = {
             if (eat("(", sc)) {
@@ -47,7 +47,7 @@ pub mod Talpin.Parsing.FlixParser {
         loop(e0)
     }
 
-    def parseExpSimp(sc: StringCursor[r]): Exp \ r + Abort = {
+    def parseExpSimp(sc: StringCursor[r]): Exp \ Read[r] + Write[r] + Abort = {
         def ept(s, h) = expect(s, "parseExpSimp:${h#inner}", sc);
         def ws!(h) = whiteSpace!("parseExpSimp:${h}", sc);
         whiteSpace(sc);
@@ -132,7 +132,7 @@ pub mod Talpin.Parsing.FlixParser {
         else err("expression", "parseExpSimp", sc)
     }
 
-    def parseInt(sc: StringCursor[r]): Exp \ r + Abort = {
+    def parseInt(sc: StringCursor[r]): Exp \ Read[r] + Write[r] + Abort = {
         def loop(i) = {
             if (nthChar(i, sc) |> Char.isDigit) loop(i+1)
             else i
@@ -146,11 +146,11 @@ pub mod Talpin.Parsing.FlixParser {
     }
 
     /// ALWAYS CONSUMES
-    def parseVar(sc: StringCursor[r]): Exp \ r + Abort =
+    def parseVar(sc: StringCursor[r]): Exp \ Read[r] + Write[r] + Abort =
         Exp.Var(parseName(sc))
 
     /// ALWAYS CONSUMES
-    def parseName(sc: StringCursor[r]): String \ r + Abort = {
+    def parseName(sc: StringCursor[r]): String \ Read[r] + Write[r] + Abort = {
         def loop(first, i) = {
             let c = nthChar(i, sc);
             if (Char.isLetter(c) or c == '_' or (not first#first and Char.isDigit(c))) loop(first = false, i+1)
@@ -161,21 +161,21 @@ pub mod Talpin.Parsing.FlixParser {
         else take(chars, sc)
     }
 
-    def expect(s: String, rule: String, sc: StringCursor[r]): Unit \ r + Abort = {
+    def expect(s: String, rule: String, sc: StringCursor[r]): Unit \ Read[r] + Write[r] + Abort = {
         if (eat(s, sc)) ()
         else err("'${s}'", rule, sc)
     }
 
-    def whiteSpace(sc: StringCursor[r]): Unit \ r =
+    def whiteSpace(sc: StringCursor[r]): Unit \ Read[r] + Write[r] =
         dropWhile(Char.isWhitespace, sc)
 
-    def whiteSpace!(rule: String, sc: StringCursor[r]): Unit \ r + Abort =
+    def whiteSpace!(rule: String, sc: StringCursor[r]): Unit \ Read[r] + Write[r] + Abort =
         if (dropWhile!(Char.isWhitespace, sc)) ()
         else {
             err("whitespace", rule, sc)
         }
 
-    def err(expected: String, rule: String, sc: StringCursor[r]): a \ r + Abort =
+    def err(expected: String, rule: String, sc: StringCursor[r]): a \ Read[r] + Abort =
         Abort.abort(Formattable.format("(${rule}) expected ${expected} in: '${remaining(sc)}'"))
 
 }
