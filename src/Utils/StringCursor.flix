@@ -24,13 +24,13 @@ pub mod Utils.StringCursor {
         else String.slice(start = sc->p, end = String.length(sc->s), sc->s) + toString(sc->eof)
     }
 
-    pub def take(n: Int32, sc: StringCursor[r]): String \ Read[r] + Write[r] = {
+    pub def take(n: Int32, sc: StringCursor[r]): String \ { Read[r], Write[r] } = {
         let res = peek(n, sc);
         sc->p = sc->p + n;
         res
     }
 
-    pub def eat(s: String, sc: StringCursor[r]): Bool \ Read[r] + Write[r] = {
+    pub def eat(s: String, sc: StringCursor[r]): Bool \ { Read[r], Write[r] } = {
         let len = String.length(s);
         if (peek(len, sc) == s) {
             discard take(len, sc);
@@ -49,7 +49,7 @@ pub mod Utils.StringCursor {
         }
     }
 
-    pub def dropWhile(f: Char -> Bool \ ef, sc: StringCursor[r]): Unit \ ef + Read[r] + Write[r] = {
+    pub def dropWhile(f: Char -> Bool \ ef, sc: StringCursor[r]): Unit \ { ef, Read[r], Write[r] } = {
         let c = peekChar(sc);
         if (c != sc->eof and f(c)) {
             discard take(1, sc);
@@ -57,7 +57,7 @@ pub mod Utils.StringCursor {
         } else ()
     }
 
-    pub def dropWhile!(f: Char -> Bool \ ef, sc: StringCursor[r]): Bool \ ef + Read[r] + Write[r] = {
+    pub def dropWhile!(f: Char -> Bool \ ef, sc: StringCursor[r]): Bool \ { ef, Read[r], Write[r] } = {
         let c = peekChar(sc);
         if (c != sc->eof and f(c)) {
             discard take(1, sc);
